@@ -1,0 +1,6 @@
+{
+  "name": "Qspot",
+  "description": "Mobile-first PWA connecting brick-and-mortar businesses with walk-in visitors via scannable QR codes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

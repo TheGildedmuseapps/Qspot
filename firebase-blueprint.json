@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Optional authenticated Qspot account (owner, employee, or customer)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "accountRole": { "type": "string", "enum": ["owner", "employee", "customer"] },
+        "subscriptionTier": { "type": "string", "enum": ["none", "starter", "growth", "pro"] },
+        "subscriptionStatus": { "type": "string", "enum": ["inactive", "active", "past_due", "canceled"] },
+        "stripeCustomerId": { "type": "string", "maxLength": 128 },
+        "stripeSubscriptionId": { "type": "string", "maxLength": 128 },
+        "consentId": { "type": "string", "maxLength": 128 },
+        "businessIds": { "type": "array", "description": "Bounded list of owned business IDs (max 10)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "subscriptionTier", "subscriptionStatus", "createdAt", "updatedAt"]
+    },
+    "Consent": {
+      "title": "Consent",
+      "description": "Write-once legal and privacy consent audit record signed by a business owner",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "signedName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownershipAuthority": { "type": "boolean" },
+        "employeePrivacyConsent": { "type": "boolean" },
+        "termsAndBillingConsent": { "type": "boolean" },
+        "policyVersion": { "type": "string", "enum": ["v1.0"] },
+        "acceptedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "signedName", "ownershipAuthority", "employeePrivacyConsent", "termsAndBillingConsent", "policyVersion", "acceptedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Brick-and-mortar storefront profile with workplace support highlights",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "address": { "type": "string", "maxLength": 160 },
+        "hours": { "type": "string", "maxLength": 140 },
+        "isOpen": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "waitTime": { "type": "string", "enum": ["No Wait", "5–10 min", "15–20 min", "25+ min"] },
+        "wifiName": { "type": "string", "maxLength": 64 },
+        "wifiPassword": { "type": "string", "maxLength": 64 },
+        "dailySpecialTitle": { "type": "string", "maxLength": 100 },
+        "dailySpecialDescription": { "type": "string", "maxLength": 240 },
+        "workplaceCareSummary": { "type": "string", "maxLength": 240 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "vibeCounts": { "type": "object" },
+        "tier": { "type": "string", "enum": ["starter", "growth", "pro"] },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ownerId", "name", "category", "tagline", "address", "hours",
+        "isOpen", "waitTime", "wifiName", "wifiPassword", "dailySpecialTitle",
+        "dailySpecialDescription", "heroImageUrl", "vibeCounts", "tier", "isDemo",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Publicly approved visitor review, appreciation note, and vibe tags",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "vibeTags": { "type": "array" },
+        "verifiedOnSite": { "type": "boolean" },
+        "isApproved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "authorName", "rating", "comment", "vibeTags", "verifiedOnSite", "createdAt"]
+    },
+    "PrivateFeedback": {
+      "title": "PrivateFeedback",
+      "description": "Private customer feedback readable only by the business owner and submitting customer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "authorLabel", "message", "createdAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Voluntary employee-approved public profile with nickname support and opt-out protection",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeUid": { "type": "string", "maxLength": 128 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "askMeAbout": { "type": "string", "maxLength": 120 },
+        "tipUrl": { "type": "string", "maxLength": 300 },
+        "onShift": { "type": "boolean" },
+        "consentApproved": { "type": "boolean" },
+        "optedOut": { "type": "boolean" },
+        "kudosCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "firstName", "role", "askMeAbout", "tipUrl", "onShift", "kudosCount", "createdAt"]
+    },
+    "EmployeeDraft": {
+      "title": "EmployeeDraft",
+      "description": "Private employee submission draft strictly isolated to the employee until approved",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayNameOrNickname": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "askMeAbout": { "type": "string", "maxLength": 120 },
+        "tipUrl": { "type": "string", "maxLength": 300 },
+        "consentApproved": { "type": "boolean" },
+        "optedOut": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "businessId", "displayNameOrNickname", "role", "askMeAbout", "tipUrl", "consentApproved", "optedOut", "updatedAt"]
+    },
+    "EmployeeInvite": {
+      "title": "EmployeeInvite",
+      "description": "Owner-issued optional invitation allowing an employee to join and self-approve their profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "suggestedRole": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["open", "accepted", "declined", "revoked"] },
+        "claimedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "businessName", "suggestedRole", "status", "createdAt"]
+    },
+    "JobPosting": {
+      "title": "JobPosting",
+      "description": "Local brick-and-mortar job opening on a storefront's job board",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "payRange": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "schedule": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "title", "payRange", "schedule", "description", "isActive", "createdAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "60-second Quick Apply submission containing applicant PII, readable only by business owner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "applicantName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "contactInfo": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "availability": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "businessId", "jobId", "jobTitle", "applicantName", "contactInfo", "availability", "note", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Optional user account profile and subscription status"
+    },
+    "/consents/{consentId}": {
+      "schema": { "$ref": "#/entities/Consent" },
+      "description": "Immutable write-once consent audit logs for business onboarding"
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Publicly approved storefronts and workplace care highlights"
+    },
+    "/businesses/{businessId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Publicly approved visitor reviews and optional signed-in author management"
+    },
+    "/businesses/{businessId}/privateFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/PrivateFeedback" },
+      "description": "Private customer feedback readable only by owner and submitting author"
+    },
+    "/businesses/{businessId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Employee-approved live roster and kudos counts"
+    },
+    "/businesses/{businessId}/employeeDrafts/{uid}": {
+      "schema": { "$ref": "#/entities/EmployeeDraft" },
+      "description": "Private employee profile draft isolated until explicit employee approval"
+    },
+    "/businesses/{businessId}/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/EmployeeInvite" },
+      "description": "Owner-issued employee invitations"
+    },
+    "/businesses/{businessId}/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPosting" },
+      "description": "Local job openings for a storefront"
+    },
+    "/businesses/{businessId}/jobs/{jobId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Private 60-sec Quick Apply candidate submissions"
+    }
+  }
+}

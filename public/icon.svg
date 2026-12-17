@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <!-- Top-left bracket -->
+  <path d="M116 196V128C116 121.373 121.373 116 128 116H196" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Top-right bracket -->
+  <path d="M316 116H384C390.627 116 396 121.373 396 128V196" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom-left bracket -->
+  <path d="M116 316V384C116 390.627 121.373 396 128 396H196" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom-right bracket + Q tail -->
+  <path d="M316 396H384C390.627 396 396 390.627 396 384V316" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Warm amber center spot -->
+  <rect x="204" y="204" width="104" height="104" rx="28" fill="#D97706"/>
+</svg>
